@@ -2,7 +2,6 @@ const express = require("express");
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const supabase = require("../lib/supabase");
-const Order = require("../models/Order");
 
 const router = express.Router();
 
@@ -130,33 +129,6 @@ router.post("/verify", async (req, res) => {
         message: "Failed to save order items",
       });
     }
-
-    /* =====================================
-       3️⃣ SAVE SNAPSHOT IN MONGODB
-       (Secondary DB - Never block payment)
-    ===================================== */
-/* =====================================
-   3️⃣ SAVE SNAPSHOT IN MONGODB
-===================================== */
-
-try {
-  console.log("🔥 Attempting MongoDB Save...");
-
-  const mongoOrder = await Order.create({
-    userId: userId,
-    items: cartItems,
-    totalAmount: totalAmount,
-    shippingAddress: shippingAddress,
-    razorpayOrderId: razorpay_order_id,
-    razorpayPaymentId: razorpay_payment_id,
-    status: "paid",
-  });
-
-  console.log("✅ MongoDB Saved Successfully:", mongoOrder._id);
-
-} catch (mongoErr) {
-  console.error("❌ MongoDB snapshot error:", mongoErr);
-}
 
 
     /* =====================================
